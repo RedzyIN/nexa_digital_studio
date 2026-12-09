@@ -1,0 +1,16 @@
+{
+  "name": "nexa-digital-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Company profile website for Nexa Digital Studio",
+  "scripts": {
+    "build:css": "tailwindcss -i ./resources/css/input.css -o ./public/assets/css/app.css --minify",
+    "watch:css": "tailwindcss -i ./resources/css/input.css -o ./public/assets/css/app.css --watch",
+    "serve": "php -S 127.0.0.1:8000 -t public"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17"
+  }
+}
