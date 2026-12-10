@@ -5,7 +5,6 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 $services = ServiceRepository::featuredPublished(4);
 $featuredProjects = PortfolioRepository::featuredPublished(2);
 $publishedFaqs = FaqRepository::published(4);
-$serviceCount = count(ServiceRepository::allPublished());
 
 $pageTitle = 'Nexa Digital Studio — Website, Aplikasi, dan Solusi Digital';
 $pageDescription = 'Nexa Digital Studio membantu bisnis membangun website, aplikasi web, dan sistem digital yang rapi, cepat, dan mudah dikelola.';
@@ -19,10 +18,10 @@ $whyPoints = [
 ];
 
 $processSteps = [
-    ['step' => '01', 'title' => 'Consultation', 'description' => 'Kami mendengar tujuan bisnis, kendala, dan target waktu Anda.'],
-    ['step' => '02', 'title' => 'Planning', 'description' => 'Cakupan kerja, struktur halaman, dan alur data disusun bersama.'],
-    ['step' => '03', 'title' => 'Development', 'description' => 'Desain dan kode dibangun bertahap dengan pemeriksaan di setiap tahap.'],
-    ['step' => '04', 'title' => 'Delivery', 'description' => 'Website diuji, dokumentasi disiapkan, lalu diserahkan ke tim Anda.'],
+    ['step' => '01', 'title' => 'Konsultasi', 'description' => 'Kami mendengar tujuan bisnis, kendala, dan target waktu Anda.'],
+    ['step' => '02', 'title' => 'Perencanaan', 'description' => 'Cakupan kerja, struktur halaman, dan alur data disusun bersama.'],
+    ['step' => '03', 'title' => 'Pengembangan', 'description' => 'Desain dan kode dibangun bertahap dengan pemeriksaan di setiap tahap.'],
+    ['step' => '04', 'title' => 'Peluncuran', 'description' => 'Website diuji, dokumentasi disiapkan, lalu diserahkan ke tim Anda.'],
 ];
 
 require dirname(__DIR__) . '/app/views/layouts/public-header.php';
@@ -30,18 +29,17 @@ require dirname(__DIR__) . '/app/views/layouts/public-header.php';
 
 <section class="relative overflow-hidden bg-navy-50">
     <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_120%_at_80%_0%,rgba(34,211,238,0.22),transparent)]"></div>
-    <div class="pointer-events-none absolute inset-0 opacity-50 [background-image:linear-gradient(rgba(16,40,68,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(16,40,68,0.06)_1px,transparent_1px)] [background-size:56px_56px]"></div>
 
     <div class="container-page relative py-16 lg:py-24">
         <div class="grid items-center gap-12 lg:grid-cols-2">
             <div>
-                <span class="section-eyebrow">Technology and Digital Solutions</span>
+                <span class="section-eyebrow">Nexa Digital Studio</span>
                 <h1 class="mt-6 text-4xl font-bold leading-[1.08] tracking-tight text-navy-950 sm:text-5xl xl:text-6xl">
-                    Solusi digital yang membuat bisnis Anda
-                    <span class="bg-gradient-to-r from-accent-600 to-accent-400 bg-clip-text text-transparent">terlihat dan bekerja lebih baik.</span>
+                    Website dan aplikasi web yang rapi, cepat, dan
+                    <span class="text-accent-700">mudah dikelola.</span>
                 </h1>
                 <p class="mt-6 max-w-xl text-base leading-relaxed text-navy-600 sm:text-lg">
-                    Nexa Digital Studio membangun website, aplikasi web, dan sistem digital untuk bisnis yang ingin tumbuh dengan fondasi teknologi yang rapi dan mudah dikelola.
+                    Kami membangun website company profile, aplikasi web internal, dan panel pengelolaan konten untuk bisnis skala kecil dan menengah.
                 </p>
                 <div class="mt-8 flex flex-wrap items-center gap-3">
                     <a href="services.php" class="btn-primary">
@@ -77,40 +75,8 @@ require dirname(__DIR__) . '/app/views/layouts/public-header.php';
                         data-fallback
                     >
                 </div>
-                <div class="absolute -bottom-6 left-4 hidden w-64 rounded-2xl border border-navy-100 bg-white p-5 shadow-soft sm:block">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-navy-500">Alur kerja</p>
-                    <ul class="mt-3 space-y-2 text-sm text-navy-700">
-                        <?php foreach (['Discovery', 'Planning', 'Development', 'Delivery'] as $step): ?>
-                            <li class="flex items-center gap-2">
-                                <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent-50 text-accent-700">
-                                    <?= nexa_icon('check', 'h-3 w-3') ?>
-                                </span>
-                                <?= $step ?>
-                            </li>
-                        <?php endforeach; ?>
-                    </ul>
-                </div>
             </div>
         </div>
-    </div>
-</section>
-
-<section class="border-b border-navy-100 bg-white py-8">
-    <div class="container-page">
-        <ul class="grid gap-4 text-sm text-navy-600 sm:grid-cols-3">
-            <li class="flex items-center gap-3">
-                <?= nexa_icon('shield', 'h-5 w-5 shrink-0 text-accent-600') ?>
-                Fondasi keamanan diterapkan sejak awal.
-            </li>
-            <li class="flex items-center gap-3">
-                <?= nexa_icon('layers', 'h-5 w-5 shrink-0 text-accent-600') ?>
-                Komponen desain yang konsisten di setiap halaman.
-            </li>
-            <li class="flex items-center gap-3">
-                <?= nexa_icon('settings', 'h-5 w-5 shrink-0 text-accent-600') ?>
-                Konten dapat dikelola melalui panel admin.
-            </li>
-        </ul>
     </div>
 </section>
 
@@ -119,10 +85,6 @@ require dirname(__DIR__) . '/app/views/layouts/public-header.php';
         <div class="relative order-2 lg:order-1">
             <div class="overflow-hidden rounded-3xl border border-navy-100 bg-navy-100">
                 <img src="assets/images/about-team.jpg" alt="Tim Nexa Digital Studio berdiskusi di ruang kerja" class="h-[320px] w-full object-cover sm:h-[400px]" loading="lazy" data-fallback>
-            </div>
-            <div class="absolute -right-3 -top-5 hidden rounded-2xl bg-navy-950 px-5 py-4 text-white shadow-soft sm:block">
-                <p class="text-2xl font-semibold"><?= $serviceCount ?></p>
-                <p class="text-xs text-navy-300">layanan aktif</p>
             </div>
         </div>
         <div class="order-1 lg:order-2">
@@ -159,7 +121,7 @@ require dirname(__DIR__) . '/app/views/layouts/public-header.php';
             <?php
             $eyebrowText = 'Layanan';
             $titleText = 'Layanan utama yang kami kerjakan.';
-            $leadText = 'Empat layanan inti untuk membangun, mengembangkan, dan menjaga sistem digital bisnis Anda.';
+            $leadText = 'Pilih layanan yang paling dekat dengan kebutuhan Anda. Setiap layanan dapat dikombinasikan sesuai tahap proyek.';
             require dirname(__DIR__) . '/app/views/components/section-heading.php';
             ?>
             <a href="services.php" class="btn-secondary shrink-0">
@@ -171,7 +133,7 @@ require dirname(__DIR__) . '/app/views/layouts/public-header.php';
         <?php if ($services === []): ?>
             <p class="mt-10 text-sm text-navy-600">Belum ada layanan unggulan yang diterbitkan.</p>
         <?php else: ?>
-            <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 <?php foreach ($services as $service): ?>
                     <?php require dirname(__DIR__) . '/app/views/components/service-card.php'; ?>
                 <?php endforeach; ?>
@@ -211,7 +173,7 @@ require dirname(__DIR__) . '/app/views/layouts/public-header.php';
     <div class="container-page">
         <div class="grid gap-12 lg:grid-cols-12">
             <div class="lg:col-span-5">
-                <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-accent-300">Why choose us</span>
+                <span class="text-xs font-semibold uppercase tracking-widest text-accent-300">Alasan memilih Nexa</span>
                 <h2 class="mt-5 text-3xl font-semibold leading-tight text-white sm:text-4xl">Alasan bisnis memilih bekerja dengan Nexa.</h2>
                 <p class="mt-4 text-base leading-relaxed text-navy-300">
                     Kami tidak menjanjikan hasil yang tidak realistis. Kami menawarkan proses kerja yang jelas, komunikasi yang terbuka, dan fondasi teknis yang dapat diandalkan.

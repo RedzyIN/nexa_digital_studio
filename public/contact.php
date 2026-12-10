@@ -56,13 +56,13 @@ if (is_post()) {
 
 $sentMessage = flash_get('success');
 
-$pageTitle = 'Contact — Nexa Digital Studio';
+$pageTitle = 'Kontak — Nexa Digital Studio';
 $pageDescription = 'Hubungi Nexa Digital Studio untuk konsultasi website, aplikasi web, dan pengelolaan sistem digital.';
 $currentPage = 'contact';
 
 require dirname(__DIR__) . '/app/views/layouts/public-header.php';
 
-$eyebrow = 'Contact';
+$eyebrow = 'Kontak';
 $title = 'Mari bicarakan kebutuhan digital Anda.';
 $lead = 'Kirim pesan melalui formulir atau hubungi kami langsung. Kami akan membalas pada hari kerja berikutnya.';
 require dirname(__DIR__) . '/app/views/components/page-hero.php';
@@ -124,7 +124,7 @@ require dirname(__DIR__) . '/app/views/components/page-hero.php';
 
                 <div class="mt-6 grid gap-5 sm:grid-cols-2" data-form-fields>
                     <div data-field class="<?= has_error($errors, 'name') ? 'field-invalid' : '' ?>">
-                        <label class="form-label" for="contact-name">Full name <span class="text-red-500">*</span></label>
+                        <label class="form-label" for="contact-name">Nama lengkap <span class="text-red-500">*</span></label>
                         <input class="form-input" id="contact-name" name="name" type="text" autocomplete="name" placeholder="Nama lengkap Anda" required minlength="2" maxlength="100" value="<?= e($values['name']) ?>" data-field-input>
                         <p class="form-error" data-error-for="name"><?= has_error($errors, 'name') ? e(field_error($errors, 'name')) : 'Masukkan nama minimal 2 karakter.' ?></p>
                     </div>
@@ -136,13 +136,13 @@ require dirname(__DIR__) . '/app/views/components/page-hero.php';
                     </div>
 
                     <div data-field class="sm:col-span-2 <?= has_error($errors, 'subject') ? 'field-invalid' : '' ?>">
-                        <label class="form-label" for="contact-subject">Subject <span class="text-red-500">*</span></label>
+                        <label class="form-label" for="contact-subject">Subjek <span class="text-red-500">*</span></label>
                         <input class="form-input" id="contact-subject" name="subject" type="text" placeholder="Contoh: Konsultasi website company profile" required minlength="3" maxlength="150" value="<?= e($values['subject']) ?>" data-field-input>
                         <p class="form-error" data-error-for="subject"><?= has_error($errors, 'subject') ? e(field_error($errors, 'subject')) : 'Masukkan subjek minimal 3 karakter.' ?></p>
                     </div>
 
                     <div data-field class="sm:col-span-2 <?= has_error($errors, 'message') ? 'field-invalid' : '' ?>">
-                        <label class="form-label" for="contact-message">Message <span class="text-red-500">*</span></label>
+                        <label class="form-label" for="contact-message">Pesan <span class="text-red-500">*</span></label>
                         <textarea class="form-textarea" id="contact-message" name="message" placeholder="Ceritakan kebutuhan, target waktu, dan kendala yang Anda hadapi." required minlength="20" maxlength="2000" data-field-input><?= e($values['message']) ?></textarea>
                         <p class="form-help">Minimal 20 karakter. Jangan kirim data sensitif.</p>
                         <p class="form-error" data-error-for="message"><?= has_error($errors, 'message') ? e(field_error($errors, 'message')) : 'Masukkan pesan minimal 20 karakter.' ?></p>

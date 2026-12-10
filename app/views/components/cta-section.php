@@ -10,13 +10,10 @@ $ctaSecondaryHref = $ctaSecondaryHref ?? 'services.php';
 ?>
 <section class="py-16 sm:py-20">
     <div class="container-page">
-        <div class="relative overflow-hidden rounded-3xl bg-navy-950 px-6 py-14 sm:px-12">
-            <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent-500/20 blur-3xl"></div>
-            <div class="pointer-events-none absolute -bottom-32 -left-16 h-72 w-72 rounded-full bg-navy-600/40 blur-3xl"></div>
-
-            <div class="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+        <div class="rounded-3xl border-l-4 border-accent-500 bg-navy-950 px-6 py-12 sm:px-12">
+            <div class="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
                 <div class="max-w-2xl">
-                    <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-accent-300">
+                    <span class="text-xs font-semibold uppercase tracking-widest text-accent-300">
                         <?= htmlspecialchars($ctaEyebrow, ENT_QUOTES, 'UTF-8') ?>
                     </span>
                     <h2 class="mt-5 text-3xl font-semibold leading-tight text-white sm:text-4xl"><?= htmlspecialchars($ctaTitle, ENT_QUOTES, 'UTF-8') ?></h2>

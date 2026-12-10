@@ -2,7 +2,7 @@
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 
-$pageTitle = 'About — Nexa Digital Studio';
+$pageTitle = 'Tentang — Nexa Digital Studio';
 $pageDescription = 'Kenali Nexa Digital Studio: cerita perusahaan, visi, misi, nilai kerja, dan pendekatan kami dalam membangun produk digital.';
 $currentPage = 'about';
 
@@ -22,7 +22,7 @@ $approach = [
 
 require dirname(__DIR__) . '/app/views/layouts/public-header.php';
 
-$eyebrow = 'About Nexa';
+$eyebrow = 'Tentang Nexa';
 $title = 'Studio digital yang percaya pada pekerjaan rapi dan komunikasi jelas.';
 $lead = 'Kami membantu bisnis mengubah kebutuhan menjadi website dan aplikasi yang mudah digunakan, mudah dikelola, dan siap berkembang.';
 $actions = [

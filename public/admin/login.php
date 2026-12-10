@@ -75,7 +75,7 @@ require dirname(__DIR__, 2) . '/app/views/components/icon.php';
             </ul>
         </div>
 
-        <p class="relative text-xs text-navy-400">Website portofolio Nexa Digital Studio. Data di panel ini tersimpan di database.</p>
+        <p class="relative text-xs text-navy-400">Website portofolio Nexa Digital Studio.</p>
     </aside>
 
     <main class="flex items-center justify-center bg-white px-4 py-12 sm:px-8">
@@ -85,7 +85,7 @@ require dirname(__DIR__, 2) . '/app/views/components/icon.php';
             </div>
 
             <div class="mt-8 lg:mt-0">
-                <span class="badge-info">Admin panel</span>
+                <span class="badge-info">Panel admin</span>
                 <h1 class="mt-4 text-2xl font-semibold text-navy-950 sm:text-3xl">Masuk ke dashboard</h1>
                 <p class="mt-2 text-sm text-navy-600">Gunakan email dan password akun admin Anda.</p>
             </div>
@@ -131,20 +131,11 @@ require dirname(__DIR__, 2) . '/app/views/components/icon.php';
                     <p class="form-error"><?= has_error($errors, 'password') ? e(field_error($errors, 'password')) : 'Masukkan password Anda.' ?></p>
                 </div>
 
-                <label class="flex items-center gap-2.5 text-sm text-navy-600">
-                    <input type="checkbox" name="remember" class="h-4 w-4 rounded border-navy-300 text-accent-600 focus:ring-accent-500">
-                    Ingat saya di perangkat ini
-                </label>
-
                 <button type="submit" class="btn-primary w-full">
                     Masuk ke dashboard
                     <?= nexa_icon('arrow-right', 'h-4 w-4') ?>
                 </button>
             </form>
-
-            <p class="mt-4 rounded-xl bg-navy-50 px-4 py-3 text-xs leading-relaxed text-navy-500">
-                Akun admin dibuat melalui <code class="font-semibold">scripts/create_admin.php</code>. Tidak ada registrasi publik.
-            </p>
 
             <div class="mt-6 flex items-center justify-between text-sm">
                 <a href="../index.php" class="inline-flex items-center gap-1.5 font-semibold text-navy-600 transition hover:text-navy-950">

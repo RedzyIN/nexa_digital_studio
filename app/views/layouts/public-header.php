@@ -7,12 +7,12 @@ $pageDescription = $pageDescription ?? 'Nexa Digital Studio membangun website, a
 $currentPage = $currentPage ?? 'home';
 
 $navItems = [
-    'home' => ['label' => 'Home', 'href' => 'index.php'],
-    'about' => ['label' => 'About', 'href' => 'about.php'],
-    'services' => ['label' => 'Services', 'href' => 'services.php'],
-    'portfolio' => ['label' => 'Portfolio', 'href' => 'portfolio.php'],
+    'home' => ['label' => 'Beranda', 'href' => 'index.php'],
+    'about' => ['label' => 'Tentang', 'href' => 'about.php'],
+    'services' => ['label' => 'Layanan', 'href' => 'services.php'],
+    'portfolio' => ['label' => 'Portofolio', 'href' => 'portfolio.php'],
     'faq' => ['label' => 'FAQ', 'href' => 'faq.php'],
-    'contact' => ['label' => 'Contact', 'href' => 'contact.php'],
+    'contact' => ['label' => 'Kontak', 'href' => 'contact.php'],
 ];
 ?>
 <!DOCTYPE html>
@@ -44,7 +44,7 @@ $navItems = [
 
             <div class="flex items-center gap-2">
                 <a href="contact.php" class="btn-accent btn-sm hidden sm:inline-flex">
-                    Get Started
+                    Mulai proyek
                     <?= nexa_icon('arrow-right', 'h-4 w-4') ?>
                 </a>
                 <button type="button" class="icon-btn lg:hidden" data-nav-toggle aria-controls="mobile-nav" aria-expanded="false" aria-label="Buka menu navigasi">
@@ -59,7 +59,7 @@ $navItems = [
                     <a href="<?= $item['href'] ?>" class="rounded-lg px-3 py-2.5 text-sm font-medium <?= $currentPage === $key ? 'bg-navy-50 text-navy-950' : 'text-navy-600 hover:bg-navy-50 hover:text-navy-950' ?>"><?= $item['label'] ?></a>
                 <?php endforeach; ?>
                 <a href="contact.php" class="btn-accent mt-3 w-full sm:hidden">
-                    Get Started
+                    Mulai proyek
                     <?= nexa_icon('arrow-right', 'h-4 w-4') ?>
                 </a>
             </nav>

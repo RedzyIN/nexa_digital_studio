@@ -4,13 +4,13 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 
 $services = ServiceRepository::allPublished();
 
-$pageTitle = 'Services — Nexa Digital Studio';
+$pageTitle = 'Layanan — Nexa Digital Studio';
 $pageDescription = 'Layanan Nexa Digital Studio: website development, custom web application, IT consultation, dan digital system management.';
 $currentPage = 'services';
 
 require dirname(__DIR__) . '/app/views/layouts/public-header.php';
 
-$eyebrow = 'Services';
+$eyebrow = 'Layanan';
 $title = 'Layanan untuk membangun dan merawat sistem digital Anda.';
 $lead = 'Mulai dari website company profile hingga aplikasi internal. Pilih layanan yang paling dekat dengan kebutuhan Anda, lalu diskusikan detailnya bersama kami.';
 $actions = [
@@ -50,25 +50,17 @@ require dirname(__DIR__) . '/app/views/components/page-hero.php';
                                 Diskusikan layanan ini
                                 <?= nexa_icon('arrow-right', 'h-4 w-4') ?>
                             </a>
+                            <p class="mt-3 text-xs text-navy-500">Diperbarui <?= format_date($service['updated_at']) ?></p>
                         </div>
 
-                        <div class="border-t border-navy-100 bg-navy-50/60 p-6 sm:p-8 lg:col-span-4 lg:border-l lg:border-t-0">
-                            <h3 class="text-xs font-semibold uppercase tracking-widest text-navy-500">Yang Anda dapatkan</h3>
-                            <ul class="mt-4 space-y-3">
-                                <?php foreach ([
-                                    'Struktur halaman dan data yang rapi',
-                                    'Keamanan dasar diterapkan sejak awal',
-                                    'Konten dapat dikelola melalui panel admin',
-                                ] as $benefit): ?>
-                                    <li class="flex gap-2.5 text-sm leading-relaxed text-navy-700">
-                                        <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-accent-700 shadow-sm">
-                                            <?= nexa_icon('check', 'h-3 w-3') ?>
-                                        </span>
-                                        <?= e($benefit) ?>
-                                    </li>
-                                <?php endforeach; ?>
-                            </ul>
-                            <p class="mt-4 text-xs text-navy-500">Diperbarui <?= format_date($service['updated_at']) ?></p>
+                        <div class="border-t border-navy-100 bg-navy-100 lg:col-span-4 lg:border-l lg:border-t-0">
+                            <img
+                                src="<?= e(image_url($service['image_path'] ?? null)) ?>"
+                                alt="Ilustrasi layanan <?= e($service['title']) ?>"
+                                class="h-52 w-full object-cover lg:h-full"
+                                loading="lazy"
+                                data-fallback
+                            >
                         </div>
                     </div>
                 </article>

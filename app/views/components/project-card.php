@@ -11,7 +11,7 @@ $projectHref = 'portfolio-detail.php?slug=' . urlencode($project['slug']);
             loading="lazy"
             data-fallback
         >
-        <span class="absolute left-4 top-4 badge-info bg-white/95 backdrop-blur"><?= e($project['service_title'] ?? 'Project') ?></span>
+        <span class="absolute left-4 top-4 badge-info bg-white/95 backdrop-blur"><?= e($project['service_title'] ?? 'Proyek') ?></span>
     </a>
 
     <div class="flex flex-1 flex-col p-6">
@@ -26,7 +26,7 @@ $projectHref = 'portfolio-detail.php?slug=' . urlencode($project['slug']);
         <div class="mt-5 flex items-center justify-between border-t border-navy-100 pt-4">
             <span class="text-xs text-navy-500"><?= format_date($project['completed_at'], 'M Y') ?></span>
             <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-700">
-                View case study
+                Lihat studi kasus
                 <?= nexa_icon('arrow-up-right', 'h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5') ?>
             </span>
         </div>

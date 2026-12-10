@@ -7,13 +7,13 @@ $result = PortfolioRepository::paginatePublished($page);
 $projects = $result['items'];
 $paginationState = $result['state'];
 
-$pageTitle = 'Portfolio — Nexa Digital Studio';
+$pageTitle = 'Portofolio — Nexa Digital Studio';
 $pageDescription = 'Kumpulan proyek konsep dan studi kasus demo Nexa Digital Studio untuk website, aplikasi web, dan dashboard data.';
 $currentPage = 'portfolio';
 
 require dirname(__DIR__) . '/app/views/layouts/public-header.php';
 
-$eyebrow = 'Portfolio';
+$eyebrow = 'Portofolio';
 $title = 'Proyek konsep dan studi kasus demo.';
 $lead = 'Contoh pekerjaan yang menunjukkan pendekatan kami pada struktur halaman, alur data, dan tampilan antarmuka. Seluruh proyek di bawah adalah konsep atau demo internal, bukan pekerjaan klien nyata.';
 $actions = [
@@ -27,7 +27,7 @@ require dirname(__DIR__) . '/app/views/components/page-hero.php';
     <div class="container-page">
         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <?php
-            $eyebrowText = 'Selected work';
+            $eyebrowText = 'Portofolio pilihan';
             $titleText = 'Studi kasus pilihan.';
             $leadText = 'Setiap kartu menampilkan kategori, ringkasan singkat, dan tautan ke detail proyek.';
             require dirname(__DIR__) . '/app/views/components/section-heading.php';

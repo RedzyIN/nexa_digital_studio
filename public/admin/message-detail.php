@@ -73,7 +73,7 @@ endif;
                 </a>
                 <h2 class="mt-2 text-xl font-semibold text-navy-950"><?= e($message['subject']) ?></h2>
             </div>
-            <?= nexa_status_badge((string) $message['status']) ?>
+            <span class="self-start sm:self-auto"><?= nexa_status_badge((string) $message['status']) ?></span>
         </div>
 
         <div class="p-5">
@@ -89,7 +89,7 @@ endif;
             <div class="mt-6 whitespace-pre-line text-sm leading-relaxed text-navy-700"><?= e($message['message']) ?></div>
 
             <div class="mt-8 rounded-xl border border-navy-100 bg-navy-50/60 p-4 text-xs leading-relaxed text-navy-500">
-                Membalas email dari dalam dashboard tidak termasuk dalam lingkup versi ini. Hubungi pengirim melalui aplikasi email Anda.
+                Balasan dikirim melalui aplikasi email Anda. Buka aplikasi email, lalu ubah status pesan menjadi Replied setelah membalas.
             </div>
         </div>
     </section>

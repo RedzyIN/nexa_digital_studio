@@ -20,12 +20,12 @@ $unreadMessages = $messagesNew;
 require dirname(__DIR__, 2) . '/app/views/layouts/admin-header.php';
 ?>
 
-<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+<div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
     <?php
     $statIcon = 'briefcase';
     $statLabel = 'Layanan published';
     $statValue = $servicesPublished . ' / ' . $servicesTotal;
-    $statHint = 'Dari total layanan di database';
+    $statHint = 'Termasuk layanan draft';
     $statTone = 'accent';
     require dirname(__DIR__, 2) . '/app/views/components/stat-card.php';
 
@@ -92,23 +92,23 @@ require dirname(__DIR__, 2) . '/app/views/layouts/admin-header.php';
                 <table class="table-admin table-fixed">
                     <thead>
                         <tr>
-                            <th scope="col">Pengirim</th>
+                            <th scope="col" class="w-[230px]">Pengirim</th>
                             <th scope="col">Subjek</th>
-                            <th scope="col">Tanggal</th>
-                            <th scope="col">Status</th>
-                            <th scope="col"><span class="sr-only">Aksi</span></th>
+                            <th scope="col" class="w-[110px]">Tanggal</th>
+                            <th scope="col" class="w-[118px]">Status</th>
+                            <th scope="col" class="w-[64px]"><span class="sr-only">Aksi</span></th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($recentMessages as $message): ?>
                             <tr>
                                 <td>
-                                    <div class="max-w-[190px]">
+                                    <div class="min-w-0" title="<?= e($message['name']) ?> &lt;<?= e($message['email']) ?>&gt;">
                                         <p class="truncate font-semibold text-navy-900"><?= e($message['name']) ?></p>
                                         <p class="truncate text-xs text-navy-500"><?= e($message['email']) ?></p>
                                     </div>
                                 </td>
-                                <td class="max-w-[220px] truncate"><?= e($message['subject']) ?></td>
+                                <td class="truncate" title="<?= e($message['subject']) ?>"><?= e($message['subject']) ?></td>
                                 <td class="whitespace-nowrap text-xs text-navy-500"><?= format_date($message['created_at']) ?></td>
                                 <td><?= nexa_status_badge((string) $message['status']) ?></td>
                                 <td class="text-right">
@@ -172,12 +172,24 @@ require dirname(__DIR__, 2) . '/app/views/layouts/admin-header.php';
             </dl>
         </section>
 
-        <?php
-        $emptyIcon = 'clock';
-        $emptyTitle = 'Belum ada aktivitas tercatat';
-        $emptyDescription = 'Riwayat perubahan konten akan tampil di sini setelah modul log ditambahkan.';
-        require dirname(__DIR__, 2) . '/app/views/components/empty-state.php';
-        ?>
+        <section class="card p-5" aria-labelledby="needs-review-title">
+            <h2 id="needs-review-title" class="text-base font-semibold text-navy-950">Perlu ditinjau</h2>
+            <p class="text-xs text-navy-500">Konten yang belum tampil di situs publik.</p>
+            <ul class="mt-4 space-y-2 text-sm">
+                <?php foreach ([
+                    ['label' => 'Pesan baru', 'count' => $messagesNew, 'href' => 'messages.php?status=new'],
+                    ['label' => 'Layanan draft', 'count' => $servicesTotal - $servicesPublished, 'href' => 'services.php?status=draft'],
+                    ['label' => 'Proyek draft', 'count' => $projectsTotal - $projectsPublished, 'href' => 'portfolio.php?status=draft'],
+                ] as $review): ?>
+                    <li>
+                        <a href="<?= e($review['href']) ?>" class="flex items-center justify-between rounded-xl border border-navy-100 px-4 py-2.5 text-navy-800 transition hover:border-accent-200 hover:bg-accent-50/40">
+                            <span><?= e($review['label']) ?></span>
+                            <span class="text-xs font-semibold text-navy-500"><?= (int) $review['count'] ?></span>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </section>
     </div>
 </div>
 

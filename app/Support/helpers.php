@@ -129,7 +129,36 @@ function format_date(?string $value, string $format = 'd M Y'): string
 
     $timestamp = strtotime($value);
 
-    return $timestamp === false ? '-' : date($format, $timestamp);
+    if ($timestamp === false) {
+        return '-';
+    }
+
+    // PHP prints English month names without the intl extension.
+    return strtr(date($format, $timestamp), [
+        'January' => 'Januari',
+        'February' => 'Februari',
+        'March' => 'Maret',
+        'April' => 'April',
+        'May' => 'Mei',
+        'June' => 'Juni',
+        'July' => 'Juli',
+        'August' => 'Agustus',
+        'September' => 'September',
+        'October' => 'Oktober',
+        'November' => 'November',
+        'December' => 'Desember',
+        'Jan' => 'Jan',
+        'Feb' => 'Feb',
+        'Mar' => 'Mar',
+        'Apr' => 'Apr',
+        'Jun' => 'Jun',
+        'Jul' => 'Jul',
+        'Aug' => 'Agu',
+        'Sep' => 'Sep',
+        'Oct' => 'Okt',
+        'Nov' => 'Nov',
+        'Dec' => 'Des',
+    ]);
 }
 
 function field_error(array $errors, string $field): string

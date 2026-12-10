@@ -2,12 +2,12 @@
 
 $currentYear = date('Y');
 $footerNav = [
-    'Home' => 'index.php',
-    'About' => 'about.php',
-    'Services' => 'services.php',
-    'Portfolio' => 'portfolio.php',
+    'Beranda' => 'index.php',
+    'Tentang' => 'about.php',
+    'Layanan' => 'services.php',
+    'Portofolio' => 'portfolio.php',
     'FAQ' => 'faq.php',
-    'Contact' => 'contact.php',
+    'Kontak' => 'contact.php',
 ];
 $footerServices = [
     'Website Development' => 'services.php#website-development',
@@ -26,17 +26,9 @@ $footerServices = [
                 <p class="mt-5 max-w-sm text-sm leading-relaxed text-navy-300">
                     Studio digital yang membantu bisnis membangun website, aplikasi web, dan sistem digital yang rapi, aman, dan mudah dikelola.
                 </p>
-                <p class="mt-4 text-xs text-navy-400">
+                <p class="mt-5 text-xs leading-relaxed text-navy-400">
                     Website ini adalah proyek portofolio. Seluruh nama perusahaan, proyek, dan data kontak adalah contoh.
                 </p>
-                <div class="mt-6 flex items-center gap-2">
-                    <?php foreach (['linkedin' => 'LinkedIn', 'instagram' => 'Instagram', 'github' => 'GitHub'] as $icon => $label): ?>
-                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 text-navy-400" title="<?= $label ?> (contoh)">
-                            <?= nexa_icon($icon, 'h-4 w-4') ?>
-                            <span class="sr-only"><?= $label ?> (contoh)</span>
-                        </span>
-                    <?php endforeach; ?>
-                </div>
             </div>
 
             <div class="lg:col-span-2">
@@ -76,9 +68,8 @@ $footerServices = [
             </div>
         </div>
 
-        <div class="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-navy-400 sm:flex-row sm:items-center sm:justify-between">
+        <div class="mt-12 border-t border-white/10 pt-6 text-xs text-navy-400">
             <p>&copy; <?= $currentYear ?> Nexa Digital Studio. Seluruh hak dilindungi.</p>
-            <p>Dibangun dengan PHP Native, MySQL, dan Tailwind CSS.</p>
         </div>
     </div>
 </footer>

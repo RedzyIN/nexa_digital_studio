@@ -54,13 +54,13 @@ endif;
 <section class="border-b border-navy-100 bg-navy-50 py-10 sm:py-14">
     <div class="container-page">
         <nav class="flex items-center gap-2 text-xs font-medium text-navy-500" aria-label="Breadcrumb">
-            <a href="portfolio.php" class="transition hover:text-navy-900">Portfolio</a>
+            <a href="portfolio.php" class="transition hover:text-navy-900">Portofolio</a>
             <?= nexa_icon('chevron-down', 'h-3 w-3 -rotate-90') ?>
             <span class="text-navy-800"><?= e($project['title']) ?></span>
         </nav>
 
         <div class="mt-6 flex flex-wrap items-center gap-2">
-            <span class="badge-info"><?= e($project['service_title'] ?? 'Project') ?></span>
+            <span class="badge-info"><?= e($project['service_title'] ?? 'Proyek') ?></span>
             <?php if (!empty($project['client_name'])): ?>
                 <span class="badge-neutral"><?= e($project['client_name']) ?></span>
             <?php endif; ?>
@@ -109,7 +109,7 @@ endif;
                             <dd class="text-right font-semibold text-navy-900"><?= e($project['service_title'] ?? 'Tanpa layanan') ?></dd>
                         </div>
                         <div class="flex items-start justify-between gap-4 border-b border-navy-100 pb-4">
-                            <dt class="text-navy-500">Label</dt>
+                            <dt class="text-navy-500">Jenis keterlibatan</dt>
                             <dd class="text-right font-semibold text-navy-900"><?= e($project['client_name'] ?? '-') ?></dd>
                         </div>
                         <div class="flex items-start justify-between gap-4 border-b border-navy-100 pb-4">
@@ -118,7 +118,7 @@ endif;
                         </div>
                         <div class="flex items-start justify-between gap-4">
                             <dt class="text-navy-500">Status</dt>
-                            <dd class="text-right font-semibold text-navy-900">Published</dd>
+                            <dd class="text-right font-semibold text-navy-900">Terbit</dd>
                         </div>
                     </dl>
 
