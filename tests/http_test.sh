@@ -9,17 +9,75 @@ MYSQL="${MYSQL_BIN:-mysql}"
 MYSQL_ARGS="${MYSQL_ARGS:--u root}"
 COOKIE="$(mktemp)"
 MESSAGE_COOKIE="$(mktemp)"
+TMP_DIR="$(mktemp -d)"
 PASSED=0
 FAILED=0
-STAMP="$(date +%s)"
+STAMP="$(date +%Y%m%d%H%M%S)-$$"
 SLUG="test-service-${STAMP}"
+PROJECT_SLUG="test-project-${STAMP}"
+XSS_SLUG="xss-test-${STAMP}"
+FAQ_QUESTION="Pertanyaan uji ${STAMP}?"
 MESSAGE_EMAIL="http.test.${STAMP}@example.com"
+UPLOAD_FILE="${TMP_DIR}/upload.png"
+INVALID_FILE="${TMP_DIR}/invalid.png"
+UPLOAD_DIR="${UPLOAD_DIR:-$(cd "$(dirname "$0")/.." && pwd)/storage/uploads}"
 
-cleanup() {
-  rm -f "$COOKIE" "$MESSAGE_COOKIE"
+# curl on Windows is a native build, so it cannot open a /tmp path for -F file=@.
+# cygpath -m keeps the path readable by both bash and Windows curl.
+if command -v cygpath > /dev/null 2>&1; then
+  UPLOAD_FILE="$(cygpath -m "$UPLOAD_FILE")"
+  INVALID_FILE="$(cygpath -m "$INVALID_FILE")"
+fi
+
+# Run one SQL statement and ignore the result. Used by cleanup only.
+db_exec() {
+  $MYSQL $MYSQL_ARGS nexa_digital_studio -e "$1" > /dev/null 2>&1
 }
 
-trap cleanup EXIT
+# Remove uploaded files that belong to this test run, and only those.
+remove_upload_files() {
+  local name
+
+  for name in "$@"; do
+    case "$name" in
+      ''|NULL) continue ;;
+      */*|*\\*) continue ;;
+    esac
+
+    [ -f "$UPLOAD_DIR/$name" ] && rm -f "$UPLOAD_DIR/$name"
+  done
+}
+
+# Remove every database row, uploaded file, cookie and temporary file that this
+# run created. The unique STAMP keeps seed data and real user data out of reach.
+cleanup() {
+  local exit_code=$?
+  trap - EXIT INT TERM HUP
+
+  local image_paths
+  image_paths="$(
+    db_scalar "SELECT image_path FROM services WHERE slug IN ('$SLUG', '$SLUG-2', '$XSS_SLUG') AND image_path IS NOT NULL
+               UNION ALL
+               SELECT thumbnail_path FROM portfolio_projects WHERE slug LIKE '$PROJECT_SLUG%' AND thumbnail_path IS NOT NULL" 2>/dev/null
+  )"
+
+  local name
+  while IFS= read -r name; do
+    remove_upload_files "$name"
+  done <<< "$image_paths"
+
+  db_exec "DELETE FROM portfolio_projects WHERE slug LIKE '$PROJECT_SLUG%'"
+  db_exec "DELETE FROM faqs WHERE question = '$FAQ_QUESTION'"
+  db_exec "DELETE FROM services WHERE slug IN ('$SLUG', '$SLUG-2', '$XSS_SLUG')"
+  db_exec "DELETE FROM contact_messages WHERE email = '$MESSAGE_EMAIL'"
+
+  rm -rf "$TMP_DIR"
+  rm -f "$COOKIE" "$MESSAGE_COOKIE"
+
+  exit "$exit_code"
+}
+
+trap cleanup EXIT INT TERM HUP
 
 check() {
   local label="$1"
@@ -123,7 +181,7 @@ status -b "$COOKIE" -c "$COOKIE" \
 check "Duplicate slug gets a suffix" "$([ "$(db_scalar "SELECT COUNT(*) FROM services WHERE slug='$SLUG-2'")" = "1" ] && echo 1 || echo 0)"
 DUPLICATE_ID="$(db_scalar "SELECT id FROM services WHERE slug='$SLUG-2'")"
 
-printf 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' | base64 -d > "nexa-test-upload-${STAMP}.png"
+printf 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' | base64 -d > "$UPLOAD_FILE"
 
 UPLOAD_CSRF="$(csrf "admin/service-form.php?id=$SERVICE_ID" "$COOKIE")"
 UPLOAD_STATUS="$(status -b "$COOKIE" -c "$COOKIE" \
@@ -135,7 +193,7 @@ UPLOAD_STATUS="$(status -b "$COOKIE" -c "$COOKIE" \
   -F "icon=code" \
   -F "status=published" \
   -F "sort_order=98" \
-  -F "image=@nexa-test-upload-${STAMP}.png;type=image/png" \
+  -F "image=@$UPLOAD_FILE;type=image/png" \
   "$BASE/admin/service-form.php?id=$SERVICE_ID")"
 UPLOAD_NAME="$(db_scalar "SELECT image_path FROM services WHERE id=$SERVICE_ID")"
 check "Image upload accepted" "$([ "$UPLOAD_STATUS" = "303" ] && [ -n "$UPLOAD_NAME" ] && [ "$UPLOAD_NAME" != "NULL" ] && echo 1 || echo 0)"
@@ -143,7 +201,7 @@ check "Uploaded image is served" "$(curl -s -o /dev/null -w '%{content_type}' "$
 check "Unsafe media name rejected" "$([ "$(status "$BASE/media.php?file=../.env")" = "404" ] && echo 1 || echo 0)"
 
 INVALID_UPLOAD_CSRF="$(csrf "admin/service-form.php?id=$SERVICE_ID" "$COOKIE")"
-echo "not an image" > "nexa-test-invalid-${STAMP}.png"
+echo "not an image" > "$INVALID_FILE"
 INVALID_UPLOAD="$(curl -s -b "$COOKIE" -c "$COOKIE" \
   -F "csrf_token=$INVALID_UPLOAD_CSRF" \
   -F "title=Test Layanan Diubah $STAMP" \
@@ -153,7 +211,7 @@ INVALID_UPLOAD="$(curl -s -b "$COOKIE" -c "$COOKIE" \
   -F "icon=code" \
   -F "status=published" \
   -F "sort_order=98" \
-  -F "image=@nexa-test-invalid-${STAMP}.png;type=image/png" \
+  -F "image=@$INVALID_FILE;type=image/png" \
   "$BASE/admin/service-form.php?id=$SERVICE_ID")"
 check "Invalid upload rejected" "$(echo "$INVALID_UPLOAD" | grep -q 'Format gambar harus' && echo 1 || echo 0)"
 
@@ -247,7 +305,7 @@ PROJECT_UPLOAD_STATUS="$(status -b "$COOKIE" -c "$COOKIE" \
   -F "completed_at=2026-12-02" \
   -F "status=published" \
   -F "sort_order=95" \
-  -F "thumbnail=@nexa-test-upload-${STAMP}.png;type=image/png" \
+  -F "thumbnail=@$UPLOAD_FILE;type=image/png" \
   "$BASE/admin/portfolio-form.php?id=$PROJECT_ID")"
 PROJECT_IMAGE="$(db_scalar "SELECT thumbnail_path FROM portfolio_projects WHERE id=$PROJECT_ID")"
 check "Project update with thumbnail works" "$([ "$PROJECT_UPLOAD_STATUS" = "303" ] && [ "$(db_scalar "SELECT title FROM portfolio_projects WHERE id=$PROJECT_ID")" = "Proyek Uji Diubah $STAMP" ] && echo 1 || echo 0)"
@@ -293,15 +351,13 @@ for id in "$SERVICE_ID" "$DUPLICATE_ID" "$XSS_ID"; do
     -d "csrf_token=$SERVICE_CSRF" -d "action=delete" -d "id=$id" \
     "$BASE/admin/services.php" > /dev/null
 done
-check "Service delete works" "$([ "$(db_scalar "SELECT COUNT(*) FROM services WHERE slug IN ('$SLUG','$SLUG-2','xss-test-${STAMP}')")" = "0" ] && echo 1 || echo 0)"
+check "Service delete works" "$([ "$(db_scalar "SELECT COUNT(*) FROM services WHERE slug IN ('$SLUG','$SLUG-2','$XSS_SLUG')")" = "0" ] && echo 1 || echo 0)"
 check "Uploaded file removed with service" "$([ ! -f "storage/uploads/$UPLOAD_NAME" ] && echo 1 || echo 0)"
 
 LOGOUT_CSRF="$(csrf 'admin/index.php' "$COOKIE")"
 LOGOUT_STATUS="$(status -b "$COOKIE" -c "$COOKIE" -d "csrf_token=$LOGOUT_CSRF" "$BASE/admin/logout.php")"
 check "Logout redirects" "$([ "$LOGOUT_STATUS" = "303" ] && echo 1 || echo 0)"
 check "Dashboard blocked after logout" "$([ "$(status -b "$COOKIE" "$BASE/admin/index.php")" = "303" ] && echo 1 || echo 0)"
-
-rm -f "nexa-test-upload-${STAMP}.png" "nexa-test-invalid-${STAMP}.png"
 
 echo
 echo "$PASSED passed, $FAILED failed"

@@ -3,6 +3,7 @@
 Date: 9 December 2026
 Scope: public pages and admin panel of Nexa Digital Studio.
 Environment: PHP 8.0.30, MariaDB (XAMPP), Chrome (headless real browser), Tailwind CSS 3.
+Note: this report describes the XAMPP audit only. The Laragon compatibility audit and its results are in `FINAL_AUDIT_REPORT.md`.
 
 ## A. Audit Summary
 
@@ -157,7 +158,7 @@ Data integrity:
 ## G. Remaining Issues
 
 - No functional or visual blocker remains.
-- A second admin account `audit@nexadigital.example` exists. Its password was reset for this audit to `AuditTest2026!`. Remove or change this account before deployment. It is not part of the seed content, so it was not deleted automatically.
+- A second admin account `audit@nexadigital.example` was created for this audit. Its credentials have been rotated and the account must be removed before deployment. This repository does not store the password. The account is not part of the seed content, so it is not created by an import. See `FINAL_AUDIT_REPORT.md` for the removal check and the SQL to delete it.
 - Admin tables on a 390 px screen require horizontal scroll by design. No content is lost.
 
 ## H. Final Status

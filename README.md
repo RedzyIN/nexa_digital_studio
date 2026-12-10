@@ -7,6 +7,16 @@ Aplikasi sudah berfungsi penuh: pengunjung membaca konten dari database dan meng
 melalui formulir kontak, sedangkan administrator mengelola layanan, portofolio, FAQ, dan pesan
 melalui panel admin yang dilindungi login.
 
+## Fitur Utama
+
+- Halaman publik: beranda, tentang, layanan, portofolio, detail portofolio, FAQ, dan kontak.
+- Panel admin dengan login, logout, dan proteksi session.
+- CRUD layanan, portofolio, dan FAQ dengan search, filter status, dan pagination.
+- Inbox pesan kontak: daftar, detail, ubah status, hapus, dan search.
+- Upload gambar layanan dan thumbnail portofolio (JPG, PNG, WebP, maksimal 2 MB).
+- Formulir kontak dengan validasi server-side dan notifikasi sukses.
+- Proteksi CSRF pada semua operasi mutasi, escape output, dan prepared statement.
+
 ## Teknologi
 
 | Bagian | Teknologi |
@@ -112,44 +122,133 @@ nexa_digital_studio/
 └── README.md
 ```
 
-## Persyaratan Lingkungan
+## Persyaratan Sistem
 
-- PHP 8.0 atau lebih baru dengan ekstensi `pdo_mysql`, `fileinfo`, dan `session`.
-- MySQL 8.0+ atau MariaDB yang kompatibel pada port 3306.
-- Node.js 18 atau lebih baru dan npm untuk build Tailwind CSS.
-- Git Bash, Terminal, atau Command Prompt.
+- PHP 8.0 atau lebih baru dengan ekstensi `pdo_mysql`, `fileinfo`, `mbstring`, dan `session`.
+- MySQL 8.0+ atau MariaDB 10.4+ pada port 3306.
+- Node.js 18 atau lebih baru dan npm, hanya untuk build Tailwind CSS.
+- Git Bash atau terminal lain yang mendukung `bash` untuk menjalankan `tests/http_test.sh`.
 
-Untuk XAMPP di Windows: nyalakan modul **MySQL** dan letakkan `mysql.exe` pada `C:\xampp\mysql\bin`.
-Server produksi tidak perlu Node.js karena file CSS hasil build sudah tersedia di `public/assets/css/app.css`.
+Server produksi tidak perlu Node.js karena file CSS hasil build sudah tersedia di
+`public/assets/css/app.css`.
 
-## 1. Memasang Dependency dan Build CSS
-
-```bash
-npm install
-npm run build:css
-```
-
-Selama pengembangan, jalankan `npm run watch:css` agar CSS dibangun ulang ketika file PHP berubah.
-
-## 2. Membuat Database
+Cek versi dan ekstensi PHP:
 
 ```bash
-mysql -u root -p < database/schema.sql
-mysql -u root -p < database/seed.sql
+php -v
+php -m
 ```
 
-Dengan XAMPP tanpa password root:
+## Instalasi dengan Laragon (disarankan)
+
+Contoh lokasi proyek: `C:\laragon\www\nexa_digital_studio`.
+Jika Laragon dipasang di drive lain, ganti `C:\laragon` dengan lokasi Laragon Anda,
+misalnya `D:\laragon\www\nexa_digital_studio`.
+
+1. Instal dan buka **Laragon**.
+2. Klik **Start All** agar Apache dan MySQL/MariaDB berjalan.
+3. Salin folder proyek ke `C:\laragon\www\nexa_digital_studio`.
+4. Buat database `nexa_digital_studio`:
+
+   ```bash
+   C:/laragon/bin/mysql/mysql-8.4.3-winx64/bin/mysql.exe -u root -e "CREATE DATABASE IF NOT EXISTS nexa_digital_studio CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+   ```
+
+   Atau buka **Database** pada menu Laragon dan buat database dengan nama yang sama.
+
+5. Impor schema dan seed:
+
+   ```bash
+   C:/laragon/bin/mysql/mysql-8.4.3-winx64/bin/mysql.exe -u root < database/schema.sql
+   C:/laragon/bin/mysql/mysql-8.4.3-winx64/bin/mysql.exe -u root < database/seed.sql
+   ```
+
+6. Salin `.env.example` menjadi `.env`, lalu sesuaikan nilainya (lihat bagian Konfigurasi `.env`).
+7. Pastikan ekstensi PHP tersedia. Laragon menyertakan `pdo_mysql`, `fileinfo`, `mbstring`,
+   dan `session` secara default. Cek dengan `php -m`.
+8. Buat akun admin (lihat bagian Membuat Akun Admin).
+9. Jalankan aplikasi dengan salah satu metode di bawah.
+10. Jalankan pengujian (lihat bagian Pengujian).
+
+Jika perintah `php` atau `mysql` tidak dikenali, pakai path lengkap dari folder Laragon,
+misalnya `C:/laragon/bin/php/php-8.3.37-Win32-vs16-x64/php.exe`. Nama folder versi dapat berbeda.
+
+### Metode A: Laragon Virtual Host
+
+Document root harus menunjuk ke folder `public/`, bukan ke akar proyek. Dengan begitu `.env`,
+`app/`, dan `storage/` tetap di luar dokumen web.
+
+Laragon membuat virtual host otomatis untuk folder di `www` dengan domain `*.test`.
+Agar akar dokumen berada di `public/`, tambahkan konfigurasi sendiri:
+
+1. Buat file `C:\laragon\etc\apache2\sites-enabled\nexa.test.conf`:
+
+   ```apache
+   <VirtualHost *:80>
+       DocumentRoot "C:/laragon/www/nexa_digital_studio/public"
+       ServerName nexa.test
+       <Directory "C:/laragon/www/nexa_digital_studio/public">
+           AllowOverride All
+           Require all granted
+       </Directory>
+   </VirtualHost>
+   ```
+
+2. Klik kanan ikon Laragon, pilih **Apache**, lalu **Reload**.
+3. Buka `http://nexa.test`. Panel admin ada di `http://nexa.test/admin/login.php`.
+
+Bila nama host tidak terbuka, tambahkan baris `127.0.0.1 nexa.test` pada
+`C:\Windows\System32\drivers\etc\hosts`, atau pilih **Laragon > Menu > Hosts > Add**.
+
+### Metode B: PHP Built-in Server
 
 ```bash
-C:/xampp/mysql/bin/mysql.exe -u root < database/schema.sql
-C:/xampp/mysql/bin/mysql.exe -u root < database/seed.sql
+php -S 127.0.0.1:8000 -t public
 ```
 
-Schema membuat database `nexa_digital_studio` dengan tabel `admins`, `services`,
-`portfolio_projects`, `faqs`, dan `contact_messages`. Seed berisi data awal layanan,
-portofolio, FAQ, dan pesan kontak.
+Buka `http://127.0.0.1:8000` untuk situs publik dan
+`http://127.0.0.1:8000/admin/login.php` untuk panel admin.
 
-## 3. Mengatur Konfigurasi Database
+Alternatif: `npm run serve`.
+
+### Catatan port 3306
+
+MySQL memakai port 3306. Jika XAMPP dan Laragon sama-sama terpasang, hanya satu server
+yang dapat memakai port itu. Hentikan MySQL pada salah satu aplikasi sebelum menyalakan
+yang lain, atau ubah `DB_PORT` di `.env` sesuai port server yang dipakai. Aplikasi tidak
+mengubah konfigurasi sistem secara otomatis.
+
+## Instalasi dengan XAMPP (alternatif)
+
+1. Jalankan **XAMPP Control Panel**, nyalakan **Apache** dan **MySQL**.
+2. Salin proyek ke `C:\xampp\htdocs\nexa_digital_studio`.
+3. Impor database dengan `C:\xampp\mysql\bin\mysql.exe`:
+
+   ```bash
+   C:/xampp/mysql/bin/mysql.exe -u root < database/schema.sql
+   C:/xampp/mysql/bin/mysql.exe -u root < database/seed.sql
+   ```
+
+4. Salin `.env.example` menjadi `.env` dan sesuaikan nilainya.
+5. Buat akun admin dengan `php scripts/create_admin.php` (lihat bagian berikut).
+6. Jalankan aplikasi dengan PHP built-in server, atau buat virtual host XAMPP dengan
+   document root ke folder `public/`:
+
+   ```apache
+   <VirtualHost *:80>
+       DocumentRoot "C:/xampp/htdocs/nexa_digital_studio/public"
+       ServerName nexa.local
+       <Directory "C:/xampp/htdocs/nexa_digital_studio/public">
+           AllowOverride All
+           Require all granted
+       </Directory>
+   </VirtualHost>
+   ```
+
+   Jangan mengarahkan document root ke akar proyek, karena `.env` dan `storage/` akan
+   dapat diakses langsung dari browser.
+
+## Konfigurasi `.env`
 
 ```bash
 cp .env.example .env
@@ -158,6 +257,9 @@ cp .env.example .env
 Isi yang perlu disesuaikan:
 
 ```dotenv
+APP_NAME="Nexa Digital Studio"
+APP_TIMEZONE="UTC"
+
 DB_HOST="127.0.0.1"
 DB_PORT="3306"
 DB_NAME="nexa_digital_studio"
@@ -165,9 +267,22 @@ DB_USER="root"
 DB_PASSWORD=""
 ```
 
-File `.env` tidak ikut repository.
+- `.env` tidak ikut repository dan sudah tercantum di `.gitignore`.
+- `.env.example` hanya berisi placeholder, bukan kredensial asli.
+- Jangan menulis kredensial asli ke file yang masuk Git.
 
-## 4. Membuat Akun Admin
+## Database Setup
+
+Schema membuat database `nexa_digital_studio` dengan tabel `admins`, `services`,
+`portfolio_projects`, `faqs`, dan `contact_messages`. Seed berisi data awal layanan,
+portofolio, FAQ, dan pesan kontak.
+
+```bash
+mysql -u root -p < database/schema.sql
+mysql -u root -p < database/seed.sql
+```
+
+## Membuat Akun Admin
 
 ```bash
 php scripts/create_admin.php --name="Admin Name" --email="admin@example.com"
@@ -177,21 +292,26 @@ Script membuat password acak, menampilkannya satu kali, dan menyimpan hash `pass
 Untuk memilih password sendiri (minimal 12 karakter), tambahkan `--password="..."`.
 
 Tidak ada registrasi admin publik. Akun hanya dibuat melalui script ini.
+Jangan menulis password admin asli di README, tiket, atau pesan.
 
-## 5. Menjalankan Website
+## Menjalankan Aplikasi
+
+| Metode | Perintah | URL |
+|---|---|---|
+| Laragon virtual host | Reload Apache setelah menambah vhost | `http://nexa.test` |
+| PHP built-in server | `php -S 127.0.0.1:8000 -t public` | `http://127.0.0.1:8000` |
+| npm | `npm run serve` | `http://127.0.0.1:8000` |
+
+## Build CSS
 
 ```bash
-php -S 127.0.0.1:8000 -t public
+npm install
+npm run build:css
 ```
 
-Buka `http://127.0.0.1:8000` untuk situs publik dan `http://127.0.0.1:8000/admin/login.php`
-untuk masuk ke panel admin dengan akun dari langkah 4.
+Selama pengembangan, jalankan `npm run watch:css` agar CSS dibangun ulang ketika file PHP berubah.
 
-Alternatif: `npm run serve`.
-
-Dengan XAMPP, arahkan document root virtual host ke folder `public`, bukan ke akar project.
-
-## 6. Halaman Publik
+## Halaman Publik
 
 | Halaman | File | Sumber data |
 |---|---|---|
@@ -205,7 +325,7 @@ Dengan XAMPP, arahkan document root virtual host ke folder `public`, bukan ke ak
 
 Konten statis seperti cerita perusahaan dan nilai kerja tetap berada di file halaman.
 
-## 7. Halaman Admin
+## Halaman Admin
 
 Semua halaman admin memeriksa session login. Permintaan tanpa session dialihkan ke `login.php`.
 
@@ -221,11 +341,11 @@ Semua halaman admin memeriksa session login. Permintaan tanpa session dialihkan 
 
 Slug layanan dan proyek dibuat otomatis dari judul bila dikosongkan. Slug duplikat diberi akhiran angka.
 
-## 8. Upload Gambar
+## Lokasi Penyimpanan Upload
 
 - Field: gambar layanan (`services.image_path`) dan thumbnail portofolio (`portfolio_projects.thumbnail_path`).
-- Format: JPG, PNG, atau WebP. Ukuran maksimal 2 MB.
 - File disimpan di `storage/uploads/`, di luar document root.
+- Format: JPG, PNG, atau WebP. Ukuran maksimal 2 MB.
 - Nama file dibuat acak dan tidak memakai nama asli.
 - Tipe file diperiksa dengan `finfo` dan `getimagesize`.
 - File disajikan melalui `public/media.php` dengan tipe MIME yang sudah diperiksa.
@@ -234,7 +354,10 @@ Slug layanan dan proyek dibuat otomatis dari judul bila dikosongkan. Slug duplik
 
 Folder `storage/uploads/` harus dapat ditulis oleh user PHP. Saat ini folder tersebut diisi otomatis.
 
-## 9. Menguji Aplikasi
+## Pengujian
+
+Semua pengujian memakai database dan `.env` yang sama dengan aplikasi. Hentikan server
+sebelum menjalankan pengujian database bila Anda ingin mengubah data secara manual.
 
 ### Regression database
 
@@ -247,7 +370,7 @@ prepared statement, dan operasi data. Hasil `PASS`/`FAIL` ditampilkan per pemeri
 
 ### Pengujian HTTP
 
-Jalankan server terlebih dahulu, lalu:
+Jalankan server lebih dulu, lalu:
 
 ```bash
 NEXA_ADMIN_EMAIL="admin@example.com" \
@@ -255,7 +378,17 @@ NEXA_ADMIN_PASSWORD="..." \
 bash tests/http_test.sh
 ```
 
-Dengan XAMPP di Windows, tambahkan `MYSQL_BIN` dan argumen MySQL:
+Dengan Laragon di Windows:
+
+```bash
+NEXA_ADMIN_EMAIL="admin@example.com" \
+NEXA_ADMIN_PASSWORD="..." \
+MYSQL_BIN="C:/laragon/bin/mysql/mysql-8.4.3-winx64/bin/mysql.exe" \
+MYSQL_ARGS="-u root" \
+bash tests/http_test.sh
+```
+
+Dengan XAMPP:
 
 ```bash
 NEXA_ADMIN_EMAIL="admin@example.com" \
@@ -265,8 +398,11 @@ MYSQL_ARGS="-u root" \
 bash tests/http_test.sh
 ```
 
-Script memakai database yang sama dengan aplikasi. Script membuat data uji dengan
-awalan unik, lalu menghapusnya di akhir. Yang diperiksa:
+Gunakan `BASE_URL` bila server berjalan di alamat lain, misalnya
+`BASE_URL="http://nexa.test" bash tests/http_test.sh`.
+
+Script membuat data uji dengan awalan unik (`test-service-<stamp>`, `test-project-<stamp>`,
+`xss-test-<stamp>`, dan email `http.test.<stamp>@example.com`). Yang diperiksa:
 
 - login benar, password salah, email tidak terdaftar;
 - akses dashboard tanpa login dan setelah logout;
@@ -279,7 +415,26 @@ awalan unik, lalu menghapusnya di akhir. Yang diperiksa:
 - ubah status dan hapus pesan;
 - escape XSS dan pencarian yang aman dari SQL injection.
 
-## 10. Keamanan
+Cleanup berjalan lewat `trap` pada `EXIT`, `INT`, dan `TERM`, jadi tetap dijalankan bila
+pengujian gagal atau dihentikan dengan Ctrl+C. Cleanup menghapus:
+
+- baris layanan, portofolio, FAQ, dan pesan kontak milik run tersebut;
+- file gambar hasil upload layanan dan thumbnail portofolio;
+- file upload valid dan tidak valid di folder temporary;
+- cookie dan file temporary.
+
+Cleanup tidak memakai `TRUNCATE` dan tidak menghapus data seed atau data pengguna lain,
+karena semua penghapusan memakai identifier unik run tersebut.
+
+### Static check
+
+```bash
+find . -name "*.php" -not -path "./node_modules/*" -not -path "./vendor/*" -print0 | xargs -0 -n1 php -l
+find public/assets/js -name "*.js" -print0 | xargs -0 -n1 node --check
+npm run build:css
+```
+
+## Keamanan dan Deployment
 
 - Semua query memakai prepared statement native PDO.
 - Semua operasi mutasi memakai token CSRF dari session.
@@ -291,6 +446,19 @@ awalan unik, lalu menghapusnya di akhir. Yang diperiksa:
 - Halaman admin memeriksa autentikasi di awal setiap permintaan.
 - Upload dibatasi tipe, ukuran, dan nama file; file tidak dapat dieksekusi sebagai PHP.
 - Pesan error tidak menampilkan kredensial atau detail database.
+
+Sebelum deployment:
+
+1. Buat `.env` baru di server dengan kredensial produksi. Jangan pakai `.env` pengembangan.
+2. Set `APP_TIMEZONE` sesuai zona waktu server.
+3. Arahkan document root ke `public/`. Jangan letakkan `.env` atau `storage/` di dalam document root.
+4. Aktifkan HTTPS agar cookie session memakai atribut `Secure`.
+5. Buat akun admin baru dengan password kuat, lalu hapus akun pengujian.
+6. Pastikan `storage/uploads/` dapat ditulis oleh user PHP dan tidak dapat dieksekusi.
+7. Jalankan `npm run build:css` agar CSS produksi terbaru.
+8. Jangan menyalakan `display_errors` di produksi. Kirim error ke log server.
+9. Rotasi kredensial yang pernah masuk repository. Menghapus file terbaru tidak
+   menghapus nilai dari Git history.
 
 ## Catatan Konten
 
