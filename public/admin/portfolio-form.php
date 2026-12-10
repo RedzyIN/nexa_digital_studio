@@ -106,7 +106,30 @@ if (is_post()) {
     }
 }
 
-$publishedServices = ServiceRepository::allPublished();
+$serviceOptions = ServiceRepository::allPublished();
+$selectedServiceId = (string) ($values['service_id'] ?? '');
+
+if ($selectedServiceId !== '') {
+    $isListed = false;
+
+    foreach ($serviceOptions as $option) {
+        if ((string) $option['id'] === $selectedServiceId) {
+            $isListed = true;
+            break;
+        }
+    }
+
+    // Keep the current relation visible when the service is a draft, so saving
+    // the form does not silently clear it.
+    if (!$isListed) {
+        $assignedService = ServiceRepository::find((int) $selectedServiceId);
+
+        if ($assignedService !== null) {
+            $serviceOptions[] = $assignedService;
+        }
+    }
+}
+
 $formTitle = $isEdit ? 'Ubah proyek' : 'Tambah proyek';
 $currentImage = $isEdit ? $project['thumbnail_path'] : null;
 
@@ -152,8 +175,8 @@ require dirname(__DIR__, 2) . '/app/views/layouts/admin-header.php';
                         <label class="form-label" for="project-service">Layanan terkait</label>
                         <select class="form-select" id="project-service" name="service_id" data-field-input>
                             <option value="">Tidak ada layanan terkait</option>
-                            <?php foreach ($publishedServices as $service): ?>
-                                <option value="<?= (int) $service['id'] ?>" <?= (string) $service['id'] === $values['service_id'] ? 'selected' : '' ?>><?= e($service['title']) ?></option>
+                            <?php foreach ($serviceOptions as $service): ?>
+                                <option value="<?= (int) $service['id'] ?>" <?= (string) $service['id'] === $values['service_id'] ? 'selected' : '' ?>><?= e($service['title']) ?><?= $service['status'] !== 'published' ? ' (draft)' : '' ?></option>
                             <?php endforeach; ?>
                         </select>
                         <p class="form-error"><?= has_error($errors, 'service_id') ? e(field_error($errors, 'service_id')) : 'Pilih layanan yang valid.' ?></p>

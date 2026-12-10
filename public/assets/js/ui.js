@@ -34,9 +34,12 @@ function initAccordions() {
   });
 }
 
+var modalTrigger = null;
+
 function initModals() {
   document.querySelectorAll('[data-modal-target]').forEach(function (trigger) {
     trigger.addEventListener('click', function () {
+      modalTrigger = trigger;
       openModal(trigger.getAttribute('data-modal-target'), trigger.getAttribute('data-delete-id'));
     });
   });
@@ -52,6 +55,26 @@ function initModals() {
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') {
       document.querySelectorAll('[data-modal]:not(.hidden)').forEach(closeModal);
+      return;
+    }
+
+    if (event.key !== 'Tab') return;
+
+    var modal = document.querySelector('[data-modal]:not(.hidden)');
+    if (!modal) return;
+
+    var focusable = modal.querySelectorAll('a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])');
+    if (!focusable.length) return;
+
+    var first = focusable[0];
+    var last = focusable[focusable.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
     }
   });
 }
@@ -68,7 +91,7 @@ function openModal(id, itemId) {
   modal.setAttribute('aria-hidden', 'false');
   document.body.classList.add('overflow-hidden');
 
-  var focusable = modal.querySelector('button, [href], input, textarea, select');
+  var focusable = modal.querySelector('button, a[href], input:not([type="hidden"]), textarea, select');
   if (focusable) focusable.focus();
 }
 
@@ -80,7 +103,16 @@ function closeModal(modal) {
   modal.classList.add('hidden');
   modal.classList.remove('flex');
   modal.setAttribute('aria-hidden', 'true');
-  document.body.classList.remove('overflow-hidden');
+
+  if (!document.querySelector('[data-modal]:not(.hidden)')) {
+    document.body.classList.remove('overflow-hidden');
+  }
+
+  if (modalTrigger && document.contains(modalTrigger)) {
+    modalTrigger.focus();
+  }
+
+  modalTrigger = null;
 }
 
 function initDropdowns() {
@@ -98,9 +130,23 @@ function initDropdowns() {
         toggle.setAttribute('aria-expanded', 'true');
       }
     });
+
+    // A click inside the panel must not close it before the user acts.
+    panel.addEventListener('click', function (event) {
+      event.stopPropagation();
+    });
   });
 
   document.addEventListener('click', closeAllDropdowns);
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return;
+
+    var openToggle = document.querySelector('[data-dropdown-toggle][aria-expanded="true"]');
+    closeAllDropdowns();
+
+    if (openToggle) openToggle.focus();
+  });
 }
 
 function closeAllDropdowns() {

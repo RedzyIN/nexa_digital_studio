@@ -11,8 +11,8 @@ final class ServiceRepository
         $parameters = [];
 
         if ($search !== '') {
-            $conditions[] = 'title LIKE :search';
-            $parameters['search'] = '%' . $search . '%';
+            $conditions[] = "title LIKE :search ESCAPE '!'";
+            $parameters['search'] = like_pattern($search);
         }
 
         if (in_array($status, ['draft', 'published'], true)) {
@@ -69,6 +69,13 @@ final class ServiceRepository
         $statement->execute();
 
         return $statement->fetchAll();
+    }
+
+    public static function all(): array
+    {
+        return Database::connection()
+            ->query('SELECT * FROM services ORDER BY sort_order ASC, id ASC')
+            ->fetchAll();
     }
 
     public static function countAll(): int

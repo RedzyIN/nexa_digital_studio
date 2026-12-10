@@ -37,7 +37,7 @@ if (is_post()) {
 $result = PortfolioRepository::paginate($search, $status, $serviceId, $page);
 $projects = $result['items'];
 $state = $result['state'];
-$services = ServiceRepository::allPublished();
+$services = ServiceRepository::all();
 
 $adminPage = 'portfolio';
 $adminTitle = 'Portfolio';

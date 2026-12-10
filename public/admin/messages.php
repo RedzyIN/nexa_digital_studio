@@ -105,8 +105,10 @@ require dirname(__DIR__, 2) . '/app/views/layouts/admin-header.php';
                     <?php foreach ($messages as $message): ?>
                         <tr class="<?= $message['status'] === 'new' ? 'bg-accent-50/30' : '' ?>">
                             <td>
-                                <p class="font-semibold text-navy-900"><?= e($message['name']) ?></p>
-                                <p class="text-xs text-navy-500"><?= e($message['email']) ?></p>
+                                <div class="max-w-[220px]">
+                                    <p class="truncate font-semibold text-navy-900"><?= e($message['name']) ?></p>
+                                    <p class="truncate text-xs text-navy-500"><?= e($message['email']) ?></p>
+                                </div>
                             </td>
                             <td class="max-w-[260px]">
                                 <a href="message-detail.php?id=<?= (int) $message['id'] ?>" class="block truncate font-medium text-navy-800 transition hover:text-accent-700">

@@ -8,30 +8,74 @@ function initAdminSidebar() {
   var backdrop = document.querySelector('[data-sidebar-backdrop]');
   if (!sidebar) return;
 
-  document.querySelectorAll('[data-sidebar-toggle]').forEach(function (button) {
+  var toggles = Array.prototype.slice.call(document.querySelectorAll('[data-sidebar-toggle]'));
+
+  function isOpen() {
+    return !sidebar.classList.contains('-translate-x-full');
+  }
+
+  function setOpen(open) {
+    sidebar.classList.toggle('-translate-x-full', !open);
+    if (backdrop) backdrop.classList.toggle('hidden', !open);
+
+    toggles.forEach(function (button) {
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  toggles.forEach(function (button) {
+    button.setAttribute('aria-expanded', 'false');
     button.addEventListener('click', function () {
-      var isClosed = sidebar.classList.contains('-translate-x-full');
-      sidebar.classList.toggle('-translate-x-full', !isClosed);
-      if (backdrop) backdrop.classList.toggle('hidden', !isClosed);
+      setOpen(!isOpen());
     });
   });
 
   if (backdrop) {
     backdrop.addEventListener('click', function () {
-      sidebar.classList.add('-translate-x-full');
-      backdrop.classList.add('hidden');
+      setOpen(false);
     });
   }
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape' || !isOpen()) return;
+
+    setOpen(false);
+
+    if (toggles.length) toggles[0].focus();
+  });
 }
 
 function initImagePreviews() {
   document.querySelectorAll('[data-image-input]').forEach(function (input) {
-    input.addEventListener('change', function () {
-      var preview = document.querySelector(input.getAttribute('data-image-input'));
-      if (!preview || !input.files || !input.files[0]) return;
+    var preview = document.querySelector(input.getAttribute('data-image-input'));
+    if (!preview) return;
 
-      preview.src = URL.createObjectURL(input.files[0]);
+    var originalSrc = preview.getAttribute('src');
+    var objectUrl = null;
+
+    function releaseObjectUrl() {
+      if (!objectUrl) return;
+
+      URL.revokeObjectURL(objectUrl);
+      objectUrl = null;
+    }
+
+    input.addEventListener('change', function () {
+      releaseObjectUrl();
+
+      var file = input.files && input.files[0];
+
+      // An empty or non-image choice shows the stored image again.
+      if (!file || !file.type || file.type.indexOf('image/') !== 0) {
+        preview.src = originalSrc;
+        return;
+      }
+
+      objectUrl = URL.createObjectURL(file);
+      preview.src = objectUrl;
       preview.classList.remove('hidden');
     });
+
+    window.addEventListener('pagehide', releaseObjectUrl);
   });
 }

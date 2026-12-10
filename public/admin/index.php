@@ -103,8 +103,10 @@ require dirname(__DIR__, 2) . '/app/views/layouts/admin-header.php';
                         <?php foreach ($recentMessages as $message): ?>
                             <tr>
                                 <td>
-                                    <p class="font-semibold text-navy-900"><?= e($message['name']) ?></p>
-                                    <p class="text-xs text-navy-500"><?= e($message['email']) ?></p>
+                                    <div class="max-w-[190px]">
+                                        <p class="truncate font-semibold text-navy-900"><?= e($message['name']) ?></p>
+                                        <p class="truncate text-xs text-navy-500"><?= e($message['email']) ?></p>
+                                    </div>
                                 </td>
                                 <td class="max-w-[220px] truncate"><?= e($message['subject']) ?></td>
                                 <td class="whitespace-nowrap text-xs text-navy-500"><?= format_date($message['created_at']) ?></td>

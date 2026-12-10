@@ -135,13 +135,13 @@ require dirname(__DIR__) . '/app/views/components/page-hero.php';
                         <p class="form-error" data-error-for="email"><?= has_error($errors, 'email') ? e(field_error($errors, 'email')) : 'Masukkan alamat email yang valid.' ?></p>
                     </div>
 
-                    <div class="sm:col-span-2" data-field class="<?= has_error($errors, 'subject') ? 'field-invalid' : '' ?>">
+                    <div data-field class="sm:col-span-2 <?= has_error($errors, 'subject') ? 'field-invalid' : '' ?>">
                         <label class="form-label" for="contact-subject">Subject <span class="text-red-500">*</span></label>
                         <input class="form-input" id="contact-subject" name="subject" type="text" placeholder="Contoh: Konsultasi website company profile" required minlength="3" maxlength="150" value="<?= e($values['subject']) ?>" data-field-input>
                         <p class="form-error" data-error-for="subject"><?= has_error($errors, 'subject') ? e(field_error($errors, 'subject')) : 'Masukkan subjek minimal 3 karakter.' ?></p>
                     </div>
 
-                    <div class="sm:col-span-2" data-field class="<?= has_error($errors, 'message') ? 'field-invalid' : '' ?>">
+                    <div data-field class="sm:col-span-2 <?= has_error($errors, 'message') ? 'field-invalid' : '' ?>">
                         <label class="form-label" for="contact-message">Message <span class="text-red-500">*</span></label>
                         <textarea class="form-textarea" id="contact-message" name="message" placeholder="Ceritakan kebutuhan, target waktu, dan kendala yang Anda hadapi." required minlength="20" maxlength="2000" data-field-input><?= e($values['message']) ?></textarea>
                         <p class="form-help">Minimal 20 karakter. Jangan kirim data sensitif.</p>

@@ -15,7 +15,7 @@ if (is_post()) {
     require_csrf();
 
     $email = post_string('email');
-    $password = post_string('password');
+    $password = post_raw('password');
     $errors = validate_login_input(['email' => $email, 'password' => $password]);
 
     if ($errors === [] && Auth::attempt($email, $password)) {
@@ -28,6 +28,7 @@ if (is_post()) {
     }
 }
 
+$flashSuccess = flash_get('success');
 $flashError = flash_get('error');
 
 require dirname(__DIR__, 2) . '/app/views/components/icon.php';
@@ -42,7 +43,7 @@ require dirname(__DIR__, 2) . '/app/views/components/icon.php';
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="icon" href="../assets/images/favicon.png" type="image/svg+xml">
+    <link rel="icon" href="../assets/images/favicon.png" type="image/png">
     <link rel="stylesheet" href="../assets/css/app.css">
 </head>
 <body class="min-h-screen bg-navy-950 lg:bg-navy-50">
@@ -88,6 +89,13 @@ require dirname(__DIR__, 2) . '/app/views/components/icon.php';
                 <h1 class="mt-4 text-2xl font-semibold text-navy-950 sm:text-3xl">Masuk ke dashboard</h1>
                 <p class="mt-2 text-sm text-navy-600">Gunakan email dan password akun admin Anda.</p>
             </div>
+
+            <?php if ($flashSuccess !== null): ?>
+                <div class="mt-6 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-relaxed text-emerald-800" role="status">
+                    <?= nexa_icon('check-circle', 'mt-0.5 h-4 w-4 shrink-0') ?>
+                    <p><?= e($flashSuccess) ?></p>
+                </div>
+            <?php endif; ?>
 
             <?php if ($flashError !== null): ?>
                 <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-800" role="alert">

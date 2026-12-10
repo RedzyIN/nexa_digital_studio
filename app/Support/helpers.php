@@ -25,6 +25,17 @@ function post_string(string $key): string
     return is_string($value) ? trim($value) : '';
 }
 
+/**
+ * Read a POST value without trimming it. Passwords are compared byte for byte
+ * by password_verify(), so a leading or trailing space must be kept.
+ */
+function post_raw(string $key): string
+{
+    $value = $_POST[$key] ?? '';
+
+    return is_string($value) ? $value : '';
+}
+
 function query_string(string $key): string
 {
     $value = $_GET[$key] ?? '';
@@ -66,6 +77,13 @@ function slugify(string $value): string
     $slug = preg_replace('/[^a-z0-9]+/', '-', strtolower($value));
 
     return trim((string) $slug, '-');
+}
+
+function like_pattern(string $term): string
+{
+    $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term);
+
+    return '%' . $escaped . '%';
 }
 
 function pagination_state(int $total, int $perPage, int $page): array

@@ -31,7 +31,7 @@ $adminNav = [
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="icon" href="../assets/images/favicon.png" type="image/svg+xml">
+    <link rel="icon" href="../assets/images/favicon.png" type="image/png">
     <link rel="stylesheet" href="../assets/css/app.css">
 </head>
 <body class="min-h-screen bg-navy-50/70">
@@ -84,7 +84,7 @@ $adminNav = [
         <header class="sticky top-0 z-30 border-b border-navy-100 bg-white/95 backdrop-blur">
             <div class="flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
                 <div class="flex items-center gap-3">
-                    <button type="button" class="icon-btn lg:hidden" data-sidebar-toggle aria-controls="admin-sidebar" aria-label="Buka menu admin">
+                    <button type="button" class="icon-btn lg:hidden" data-sidebar-toggle aria-controls="admin-sidebar" aria-expanded="false" aria-label="Buka menu admin">
                         <?= nexa_icon('menu', 'h-5 w-5') ?>
                     </button>
                     <div>

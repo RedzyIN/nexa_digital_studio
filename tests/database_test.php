@@ -298,6 +298,32 @@ check('Data can be inserted, read, updated and deleted', function (): string {
     return 'INSERT, SELECT, UPDATE and DELETE passed';
 });
 
+check('Password input keeps leading and trailing spaces', function (): string {
+    $_POST['password'] = '  spasi di awal dan akhir  ';
+    $_POST['email'] = '  admin@example.com  ';
+
+    expect(post_raw('password') === '  spasi di awal dan akhir  ', 'post_raw() trimmed the password.');
+    expect(post_string('password') === 'spasi di awal dan akhir', 'post_string() must trim regular text.');
+    expect(post_string('email') === 'admin@example.com', 'Email was not trimmed.');
+
+    unset($_POST['password'], $_POST['email']);
+
+    return 'post_raw keeps spaces, post_string trims';
+});
+
+check('Search pattern escapes LIKE wildcards', function (): string {
+    expect(like_pattern('100%') === '%100!%%', 'Percent sign is not escaped.');
+    expect(like_pattern('a_b') === '%a!_b%', 'Underscore is not escaped.');
+    expect(like_pattern('a!b') === '%a!!b%', 'Escape character is not escaped.');
+
+    $statement = Database::connection()->prepare("SELECT COUNT(*) FROM services WHERE title LIKE :pattern ESCAPE '!'");
+    $statement->execute(['pattern' => like_pattern('%')]);
+
+    expect((int) $statement->fetchColumn() === 0, 'A literal % search still matched rows.');
+
+    return 'LIKE wildcards are treated as literal text';
+});
+
 $failures = 0;
 
 foreach ($results as $index => $result) {

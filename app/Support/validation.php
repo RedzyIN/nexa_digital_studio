@@ -7,8 +7,18 @@ function validate_status(string $status): ?string
     return in_array($status, ['draft', 'published'], true) ? null : 'Pilih status yang valid.';
 }
 
-function validate_sort_order(int $sortOrder): ?string
+function validate_sort_order(string|int $sortOrder): ?string
 {
+    if (is_string($sortOrder)) {
+        $sortOrder = trim($sortOrder);
+
+        if (preg_match('/^\d{1,3}$/', $sortOrder) !== 1) {
+            return 'Urutan harus antara 0 dan 999.';
+        }
+
+        $sortOrder = (int) $sortOrder;
+    }
+
     return $sortOrder >= 0 && $sortOrder <= 999 ? null : 'Urutan harus antara 0 dan 999.';
 }
 
@@ -32,7 +42,7 @@ function validate_service_input(array $input): array
     $description = (string) ($input['description'] ?? '');
     $icon = (string) ($input['icon'] ?? '');
     $status = (string) ($input['status'] ?? 'draft');
-    $sortOrder = (int) ($input['sort_order'] ?? 0);
+    $sortOrder = (string) ($input['sort_order'] ?? '0');
     $allowedIcons = ['globe', 'code', 'compass', 'settings', 'layers', 'briefcase', 'shield', 'sparkles'];
 
     if (mb_strlen($title) < 3 || mb_strlen($title) > 150) {
@@ -77,7 +87,7 @@ function validate_project_input(array $input): array
     $projectUrl = (string) ($input['project_url'] ?? '');
     $completedAt = (string) ($input['completed_at'] ?? '');
     $status = (string) ($input['status'] ?? 'draft');
-    $sortOrder = (int) ($input['sort_order'] ?? 0);
+    $sortOrder = (string) ($input['sort_order'] ?? '0');
 
     if (mb_strlen($title) < 3 || mb_strlen($title) > 150) {
         $errors['title'] = 'Judul proyek harus 3 sampai 150 karakter.';
@@ -124,7 +134,7 @@ function validate_faq_input(array $input): array
     $question = (string) ($input['question'] ?? '');
     $answer = (string) ($input['answer'] ?? '');
     $status = (string) ($input['status'] ?? 'draft');
-    $sortOrder = (int) ($input['sort_order'] ?? 0);
+    $sortOrder = (string) ($input['sort_order'] ?? '0');
 
     if (mb_strlen($question) < 5 || mb_strlen($question) > 255) {
         $errors['question'] = 'Pertanyaan harus 5 sampai 255 karakter.';

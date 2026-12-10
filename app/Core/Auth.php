@@ -84,20 +84,12 @@ final class Auth
     public static function logout(): void
     {
         $_SESSION = [];
-
-        if (ini_get('session.use_cookies')) {
-            $params = session_get_cookie_params();
-            setcookie(session_name(), '', [
-                'expires' => time() - 42000,
-                'path' => $params['path'],
-                'domain' => $params['domain'],
-                'secure' => $params['secure'],
-                'httponly' => $params['httponly'],
-                'samesite' => $params['samesite'] ?? 'Lax',
-            ]);
-        }
-
-        session_destroy();
         self::$user = null;
+
+        // Clear the session data and throw away the old session ID. The session
+        // stays usable so the logout message can be shown on the login page.
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
     }
 }

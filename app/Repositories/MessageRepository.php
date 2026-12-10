@@ -11,10 +11,10 @@ final class MessageRepository
         $parameters = [];
 
         if ($search !== '') {
-            $conditions[] = '(name LIKE :search_name OR email LIKE :search_email OR subject LIKE :search_subject)';
-            $parameters['search_name'] = '%' . $search . '%';
-            $parameters['search_email'] = '%' . $search . '%';
-            $parameters['search_subject'] = '%' . $search . '%';
+            $conditions[] = "(name LIKE :search_name ESCAPE '!' OR email LIKE :search_email ESCAPE '!' OR subject LIKE :search_subject ESCAPE '!')";
+            $parameters['search_name'] = like_pattern($search);
+            $parameters['search_email'] = like_pattern($search);
+            $parameters['search_subject'] = like_pattern($search);
         }
 
         if (in_array($status, ['new', 'read', 'replied'], true)) {

@@ -17,6 +17,7 @@ SLUG="test-service-${STAMP}"
 PROJECT_SLUG="test-project-${STAMP}"
 XSS_SLUG="xss-test-${STAMP}"
 FAQ_QUESTION="Pertanyaan uji ${STAMP}?"
+FAQ_SORT_QUESTION="Pertanyaan urutan uji ${STAMP}?"
 MESSAGE_EMAIL="http.test.${STAMP}@example.com"
 UPLOAD_FILE="${TMP_DIR}/upload.png"
 INVALID_FILE="${TMP_DIR}/invalid.png"
@@ -67,7 +68,8 @@ cleanup() {
   done <<< "$image_paths"
 
   db_exec "DELETE FROM portfolio_projects WHERE slug LIKE '$PROJECT_SLUG%'"
-  db_exec "DELETE FROM faqs WHERE question = '$FAQ_QUESTION'"
+  db_exec "DELETE FROM faqs WHERE question IN ('$FAQ_QUESTION', '$FAQ_SORT_QUESTION')"
+  db_exec "DELETE FROM faqs WHERE question LIKE 'Pagination test $STAMP%'"
   db_exec "DELETE FROM services WHERE slug IN ('$SLUG', '$SLUG-2', '$XSS_SLUG')"
   db_exec "DELETE FROM contact_messages WHERE email = '$MESSAGE_EMAIL'"
 
@@ -111,6 +113,11 @@ check "Homepage returns 200" "$([ "$(status "$BASE/index.php")" = "200" ] && ech
 check "Services page shows database content" "$(curl -s "$BASE/services.php" | grep -q 'Website Development' && echo 1 || echo 0)"
 check "Unknown portfolio slug returns 404" "$([ "$(status "$BASE/portfolio-detail.php?slug=missing-${STAMP}")" = "404" ] && echo 1 || echo 0)"
 check "Dashboard blocks guests" "$([ "$(status "$BASE/admin/index.php")" = "303" ] && echo 1 || echo 0)"
+check "Favicon file is served as PNG" "$([ "$(curl -s -o /dev/null -w '%{http_code}|%{content_type}' "$BASE/assets/images/favicon.png")" = "200|image/png" ] && echo 1 || echo 0)"
+check "Public pages declare a PNG favicon" "$(curl -s "$BASE/index.php" | grep -q 'rel="icon" href="assets/images/favicon.png" type="image/png"' && echo 1 || echo 0)"
+check "Login page declares a PNG favicon" "$(curl -s "$BASE/admin/login.php" | grep -q 'rel="icon" href="../assets/images/favicon.png" type="image/png"' && echo 1 || echo 0)"
+check "Navbar uses the shared logo image" "$(curl -s "$BASE/index.php" | grep -q 'src="assets/images/favicon.png" alt="Logo Nexa Digital Studio"' && echo 1 || echo 0)"
+check "Navbar and footer use two logo images" "$([ "$(curl -s "$BASE/index.php" | grep -c 'src="assets/images/favicon.png"')" = "2" ] && echo 1 || echo 0)"
 
 LOGIN_CSRF="$(csrf 'admin/login.php' "$COOKIE")"
 check "Login form provides CSRF token" "$([ -n "$LOGIN_CSRF" ] && echo 1 || echo 0)"
@@ -121,6 +128,11 @@ check "Wrong password shows an error" "$(echo "$WRONG_LOGIN" | grep -q 'Email at
 UNKNOWN_LOGIN="$(curl -s -b "$COOKIE" -c "$COOKIE" -d "csrf_token=$LOGIN_CSRF" --data-urlencode "email=unknown.${STAMP}@example.com" --data-urlencode "password=wrong-password" "$BASE/admin/login.php")"
 check "Unknown email shows an error" "$(echo "$UNKNOWN_LOGIN" | grep -q 'Email atau password salah' && echo 1 || echo 0)"
 
+# A trailing space makes a different password, so it must not be trimmed away.
+LOGIN_CSRF="$(csrf 'admin/login.php' "$COOKIE")"
+SPACED_LOGIN="$(curl -s -b "$COOKIE" -c "$COOKIE" -d "csrf_token=$LOGIN_CSRF" --data-urlencode "email=$EMAIL" --data-urlencode "password=$PASSWORD " "$BASE/admin/login.php")"
+check "Password with a trailing space is rejected" "$(echo "$SPACED_LOGIN" | grep -q 'Email atau password salah' && echo 1 || echo 0)"
+
 LOGIN_CSRF="$(csrf 'admin/login.php' "$COOKIE")"
 SESSION_BEFORE_LOGIN="$(awk '/nexa_admin_session/ {print $7}' "$COOKIE")"
 LOGIN_STATUS="$(status -b "$COOKIE" -c "$COOKIE" -d "csrf_token=$LOGIN_CSRF" --data-urlencode "email=$EMAIL" --data-urlencode "password=$PASSWORD" "$BASE/admin/login.php")"
@@ -129,12 +141,18 @@ check "Authenticated dashboard loads" "$(curl -s -b "$COOKIE" "$BASE/admin/index
 SESSION_AFTER_LOGIN="$(awk '/nexa_admin_session/ {print $7}' "$COOKIE")"
 check "Session ID changes after login" "$([ -n "$SESSION_AFTER_LOGIN" ] && [ "$SESSION_BEFORE_LOGIN" != "$SESSION_AFTER_LOGIN" ] && echo 1 || echo 0)"
 check "Login page redirects signed-in admin" "$([ "$(status -b "$COOKIE" "$BASE/admin/login.php")" = "303" ] && echo 1 || echo 0)"
+check "Admin pages declare a PNG favicon" "$(curl -s -b "$COOKIE" "$BASE/admin/index.php" | grep -q 'rel="icon" href="../assets/images/favicon.png" type="image/png"' && echo 1 || echo 0)"
+check "Admin sidebar uses the shared logo image" "$(curl -s -b "$COOKIE" "$BASE/admin/index.php" | grep -q 'src="../assets/images/favicon.png" alt="Logo Nexa Digital Studio"' && echo 1 || echo 0)"
+check "Old N logo SVG is gone" "$(! curl -s -b "$COOKIE" "$BASE/admin/index.php" | grep -q 'M6 18V6l12 12V6' && echo 1 || echo 0)"
 check "Draft service stays hidden publicly" "$(! curl -s "$BASE/services.php" | grep -q 'UI Design Exploration' && echo 1 || echo 0)"
 check "Mutation without CSRF rejected" "$([ "$(status -b "$COOKIE" -d 'action=delete&id=1' "$BASE/admin/services.php")" = "419" ] && echo 1 || echo 0)"
 
 check "Service search finds a row" "$(curl -s -b "$COOKIE" "$BASE/admin/services.php?q=Website" | grep -q 'Website Development' && echo 1 || echo 0)"
 check "Service search can return no rows" "$(curl -s -b "$COOKIE" "$BASE/admin/services.php?q=zzz-${STAMP}" | grep -q 'Belum ada layanan' && echo 1 || echo 0)"
 check "Service search resists SQL injection" "$(curl -s -b "$COOKIE" -G --data-urlencode "q=' OR 1=1 --" "$BASE/admin/services.php" | grep -q 'Belum ada layanan' && echo 1 || echo 0)"
+check "Service search escapes % wildcard" "$(curl -s -b "$COOKIE" -G --data-urlencode "q=%" "$BASE/admin/services.php" | grep -q 'Belum ada layanan' && echo 1 || echo 0)"
+check "Service search escapes _ wildcard" "$(curl -s -b "$COOKIE" -G --data-urlencode "q=_" "$BASE/admin/services.php" | grep -q 'Belum ada layanan' && echo 1 || echo 0)"
+check "Service search handles quotes" "$([ "$(status -b "$COOKIE" -G --data-urlencode "q=O'Brien" "$BASE/admin/services.php")" = "200" ] && echo 1 || echo 0)"
 check "Service status filter works" "$(curl -s -b "$COOKIE" "$BASE/admin/services.php?status=draft" | grep -q 'UI Design Exploration' && ! curl -s -b "$COOKIE" "$BASE/admin/services.php?status=draft" | grep -q 'Website Development' && echo 1 || echo 0)"
 check "Message status filter works" "$(curl -s -b "$COOKIE" "$BASE/admin/messages.php?status=replied" | grep -q 'Dimas Aditya' && ! curl -s -b "$COOKIE" "$BASE/admin/messages.php?status=replied" | grep -q 'Raka Pradana' && echo 1 || echo 0)"
 
@@ -319,6 +337,14 @@ status -b "$COOKIE" -c "$COOKIE" \
 check "Project delete works" "$([ "$(db_scalar "SELECT COUNT(*) FROM portfolio_projects WHERE id=$PROJECT_ID")" = "0" ] && echo 1 || echo 0)"
 check "Project thumbnail removed with project" "$([ ! -f "storage/uploads/$PROJECT_IMAGE" ] && echo 1 || echo 0)"
 
+FAQ_SORT_CSRF="$(csrf 'admin/faq-form.php' "$COOKIE")"
+INVALID_SORT="$(curl -s -b "$COOKIE" -c "$COOKIE" \
+  -d "csrf_token=$FAQ_SORT_CSRF" -d "question=$FAQ_SORT_QUESTION" \
+  -d "answer=Jawaban uji otomatis dengan panjang yang memadai untuk validasi." \
+  -d "status=draft" -d "sort_order=abc" \
+  "$BASE/admin/faq-form.php")"
+check "Non numeric sort order is rejected" "$(echo "$INVALID_SORT" | grep -q 'Urutan harus antara 0 dan 999' && [ "$(db_scalar "SELECT COUNT(*) FROM faqs WHERE question='$FAQ_SORT_QUESTION'")" = "0" ] && echo 1 || echo 0)"
+
 FAQ_CSRF="$(csrf 'admin/faq-form.php' "$COOKIE")"
 status -b "$COOKIE" -c "$COOKIE" \
   -d "csrf_token=$FAQ_CSRF" -d "question=Pertanyaan uji $STAMP?" \
@@ -345,6 +371,25 @@ status -b "$COOKIE" -c "$COOKIE" \
   "$BASE/admin/faq.php" > /dev/null
 check "FAQ delete works" "$([ "$(db_scalar "SELECT COUNT(*) FROM faqs WHERE id=$FAQ_ID")" = "0" ] && echo 1 || echo 0)"
 
+# Six temporary FAQ rows with a unique search term fill two admin pages.
+for PAGE_INDEX in 1 2 3 4 5 6; do
+  FAQ_PCSRF="$(csrf 'admin/faq-form.php' "$COOKIE")"
+  status -b "$COOKIE" -c "$COOKIE" \
+    -d "csrf_token=$FAQ_PCSRF" -d "question=Pagination test $STAMP nomor $PAGE_INDEX?" \
+    -d "answer=Jawaban uji pagination otomatis dengan panjang yang memadai." \
+    -d "status=published" -d "sort_order=$PAGE_INDEX" \
+    "$BASE/admin/faq-form.php" > /dev/null
+done
+PAGE_ONE="$(curl -s -b "$COOKIE" -G --data-urlencode "q=Pagination test $STAMP" --data-urlencode "page=1" "$BASE/admin/faq.php")"
+PAGE_TWO="$(curl -s -b "$COOKIE" -G --data-urlencode "q=Pagination test $STAMP" --data-urlencode "page=2" "$BASE/admin/faq.php")"
+check "Pagination page 1 shows five rows" "$([ "$(echo "$PAGE_ONE" | grep -c "Pagination test $STAMP nomor")" = "5" ] && echo 1 || echo 0)"
+check "Pagination page 2 shows the last row" "$(echo "$PAGE_TWO" | grep -q 'nomor 6' && ! echo "$PAGE_TWO" | grep -q 'nomor 1' && echo 1 || echo 0)"
+check "Pagination keeps the search filter" "$(echo "$PAGE_TWO" | grep -q 'q=Pagination' && echo 1 || echo 0)"
+check "Pagination reports two pages" "$(echo "$PAGE_ONE" | grep -q 'Halaman 1 dari 2' && echo 1 || echo 0)"
+check "Page beyond the last page is clamped" "$(curl -s -b "$COOKIE" -G --data-urlencode "q=Pagination test $STAMP" --data-urlencode "page=99" "$BASE/admin/faq.php" | grep -q 'Halaman 2 dari 2' && echo 1 || echo 0)"
+check "Negative page does not error" "$([ "$(status -b "$COOKIE" -G --data-urlencode "q=Pagination test $STAMP" --data-urlencode "page=-5" "$BASE/admin/faq.php")" = "200" ] && echo 1 || echo 0)"
+check "Non numeric page does not error" "$([ "$(status -b "$COOKIE" -G --data-urlencode "q=Pagination test $STAMP" --data-urlencode "page=abc" "$BASE/admin/faq.php")" = "200" ] && echo 1 || echo 0)"
+
 for id in "$SERVICE_ID" "$DUPLICATE_ID" "$XSS_ID"; do
   SERVICE_CSRF="$(csrf 'admin/services.php' "$COOKIE")"
   status -b "$COOKIE" -c "$COOKIE" \
@@ -358,6 +403,7 @@ LOGOUT_CSRF="$(csrf 'admin/index.php' "$COOKIE")"
 LOGOUT_STATUS="$(status -b "$COOKIE" -c "$COOKIE" -d "csrf_token=$LOGOUT_CSRF" "$BASE/admin/logout.php")"
 check "Logout redirects" "$([ "$LOGOUT_STATUS" = "303" ] && echo 1 || echo 0)"
 check "Dashboard blocked after logout" "$([ "$(status -b "$COOKIE" "$BASE/admin/index.php")" = "303" ] && echo 1 || echo 0)"
+check "Logout confirmation is shown" "$(curl -s -b "$COOKIE" "$BASE/admin/login.php" | grep -q 'Anda sudah keluar' && echo 1 || echo 0)"
 
 echo
 echo "$PASSED passed, $FAILED failed"

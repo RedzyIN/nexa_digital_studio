@@ -11,8 +11,8 @@ final class FaqRepository
         $parameters = [];
 
         if ($search !== '') {
-            $conditions[] = 'question LIKE :search';
-            $parameters['search'] = '%' . $search . '%';
+            $conditions[] = "question LIKE :search ESCAPE '!'";
+            $parameters['search'] = like_pattern($search);
         }
 
         if (in_array($status, ['draft', 'published'], true)) {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 final class ImageUpload
 {
     private const MAX_SIZE = 2097152;
+    private const MAX_DIMENSION = 8000;
     private const TYPES = [
         'image/jpeg' => 'jpg',
         'image/png' => 'png',
@@ -39,8 +40,14 @@ final class ImageUpload
             throw new RuntimeException('Format gambar harus JPG, PNG, atau WebP.');
         }
 
-        if (@getimagesize($temporaryPath) === false) {
+        $imageSize = @getimagesize($temporaryPath);
+
+        if ($imageSize === false) {
             throw new RuntimeException('Berkas yang diunggah bukan gambar yang valid.');
+        }
+
+        if ((int) $imageSize[0] > self::MAX_DIMENSION || (int) $imageSize[1] > self::MAX_DIMENSION) {
+            throw new RuntimeException('Dimensi gambar maksimal ' . self::MAX_DIMENSION . ' x ' . self::MAX_DIMENSION . ' piksel.');
         }
 
         $directory = BASE_PATH . '/storage/uploads';

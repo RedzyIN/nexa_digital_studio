@@ -15,8 +15,8 @@ final class PortfolioRepository
         $parameters = [];
 
         if ($search !== '') {
-            $conditions[] = 'p.title LIKE :search';
-            $parameters['search'] = '%' . $search . '%';
+            $conditions[] = "p.title LIKE :search ESCAPE '!'";
+            $parameters['search'] = like_pattern($search);
         }
 
         if (in_array($status, ['draft', 'published'], true)) {
